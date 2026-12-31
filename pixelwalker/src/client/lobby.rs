@@ -75,27 +75,18 @@ impl Client<Lobby> {
     pub async fn get_join_key<W: AsRef<str>>(&self, world_id: W) -> Result<JoinKey> {
         let host = &self.pocketbase.base_url;
         let endpoint = format!("{host}/api/joinkey/{}", world_id.as_ref());
-        let mut builder = FetchClient::builder();
-
-        // // Add auth token if available.
-        // if let Some(token) = &self.pocketbase.auth_token {
-        //     let mut headers = HeaderMap::new();
-        //     headers.insert(AUTHORIZATION, format!("Bearer {}", token).parse().unwrap());
-        //     builder = builder.default_headers(headers);
-        // }
 
         // Set current proto file version.
         let payload = json!({ "protoVersion": "0eefc11c77dc3332" });
+
+        // Build the request with proper tokens and send it.
         let mut request = FetchClient::builder()
             .build()?
             .post(&endpoint)
             .json(&payload);
-
         if let Some(token) = &self.pocketbase.auth_token {
             request = request.header(AUTHORIZATION, format!("Bearer {}", token));
         }
-
-        println!("{request:?}");
         let response = request.send().await?;
         let status = response.status();
 

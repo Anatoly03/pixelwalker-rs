@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct User {
     pub aura: String,
+    #[serde(rename = "auraColor")]
+    pub aura_color: usize,
     #[serde(rename = "bonusEnergy")]
     pub bonus_energy: isize,
     pub created: String,

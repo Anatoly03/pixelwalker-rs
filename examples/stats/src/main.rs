@@ -87,5 +87,75 @@ fn main() -> anyhow::Result<()> {
     }
     println!();
 
+    // Players with most trophies in library
+    println!("# Top Library Players");
+    println!();
+    println!("These are the players with most trophies in the library.");
+    println!();
+    println!("| {0:>7} | Name{0:>16} | Trohies | Stars    |", "");
+    println!("|:{0:->7}:|:{0:->20}:|:{0:->8}-|:{0:->8}:|", "");
+    for (idx, user) in client
+        .collection::<User>()
+        .sort("-libraryTrophies,-libraryStars")
+        .take(20)?
+        .iter()
+        .enumerate()
+    {
+        println!(
+            "| {:>7} | {:<20} | {:<8} | {:<8} |",
+            format!("**{}.**", idx + 1),
+            user.username,
+            user.library_trophies,
+            user.library_stars,
+        );
+    }
+    println!();
+
+    // Players with most creator points in library
+    println!("# Top Creators");
+    println!();
+    println!("These are the players with most creator points in the library.");
+    println!();
+    println!("| {0:>7} | Name{0:>16} | Creator Points |", "");
+    println!("|:{0:->7}:|:{0:->20}:|:{0:->14}-|", "");
+    for (idx, user) in client
+        .collection::<User>()
+        .sort("-libraryCreatorPoints")
+        .take(20)?
+        .iter()
+        .enumerate()
+    {
+        println!(
+            "| {:>7} | {:<20} | {:<14} |",
+            format!("**{}.**", idx + 1),
+            user.username,
+            user.library_creator_points
+        );
+    }
+    println!();
+
+    // Players with most bonus energy
+    println!("# Top Savers");
+    println!();
+    println!("These are the players with most bonus energy saved.");
+    println!();
+    println!("| {0:>7} | Name{0:>16} | Bonus Energy |", "");
+    println!("|:{0:->7}:|:{0:->20}:|:{0:->12}-|", "");
+    for (idx, user) in client
+        .collection::<User>()
+        .sort("-bonusEnergy")
+        .take(20)?
+        .iter()
+        .enumerate()
+    {
+        println!(
+            "| {:>7} | {:<20} | {:<12} |",
+            format!("**{}.**", idx + 1),
+            user.username,
+            user.bonus_energy
+        );
+    }
+    println!();
+
     Ok(())
 }
