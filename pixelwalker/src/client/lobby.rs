@@ -1,7 +1,7 @@
 use crate::JoinKey;
 use crate::client::get_pocketbase_auth_id;
 use crate::players::PlayerManager;
-use crate::vars::PIXELWALKER_GAME_HOST;
+use crate::vars::{PIXELWALKER_GAME_HOST, PROTO_VERSION};
 use crate::{Client, state::State};
 use anyhow::Result;
 use pixelwalker_api::pocketbase::client::Auth;
@@ -9,6 +9,7 @@ use pixelwalker_api::{PWCollection, PWCollectionQuery};
 use reqwest::header::{AUTHORIZATION, HeaderMap};
 use reqwest::{Client as FetchClient, Url};
 use serde::de::DeserializeOwned;
+use serde_json::json;
 use std::format;
 use tokio_tungstenite::{WebSocketStream, connect_async};
 
@@ -73,23 +74,37 @@ impl Client<Lobby> {
     /// Retrieves the join key for a given world ID.
     pub async fn get_join_key<W: AsRef<str>>(&self, world_id: W) -> Result<JoinKey> {
         let host = &self.pocketbase.base_url;
-        let endpoint = format!("{host}/api/joinkey/pixelwalker/{}", world_id.as_ref());
+        let endpoint = format!("{host}/api/joinkey/{}", world_id.as_ref());
         let mut builder = FetchClient::builder();
 
-        // Add auth token if available.
+        // // Add auth token if available.
+        // if let Some(token) = &self.pocketbase.auth_token {
+        //     let mut headers = HeaderMap::new();
+        //     headers.insert(AUTHORIZATION, format!("Bearer {}", token).parse().unwrap());
+        //     builder = builder.default_headers(headers);
+        // }
+
+        // Set current proto file version.
+        let payload = json!({ "protoVersion": "0eefc11c77dc3332" });
+        let mut request = FetchClient::builder()
+            .build()?
+            .post(&endpoint)
+            .json(&payload);
+
         if let Some(token) = &self.pocketbase.auth_token {
-            let mut headers = HeaderMap::new();
-            headers.insert(AUTHORIZATION, format!("Bearer {}", token).parse().unwrap());
-            builder = builder.default_headers(headers);
+            request = request.header(AUTHORIZATION, format!("Bearer {}", token));
         }
 
-        let value = builder
-            .build()?
-            .get(&endpoint)
-            .send()
-            .await?
-            .json::<JoinKey>()
-            .await?;
+        println!("{request:?}");
+        let response = request.send().await?;
+        let status = response.status();
+
+        if !status.is_success() {
+            let body = response.text().await?;
+            return Err(anyhow::format_err!("joinkey failed {}: {}", status, body).into());
+        }
+
+        let value = response.json::<JoinKey>().await?;
 
         #[cfg(feature = "logs")]
         {

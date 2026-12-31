@@ -47,3 +47,6 @@ pub static AUTH_EMAIL: Lazy<Result<String, VarError>> = Lazy::new(|| std::env::v
 /// The environment variable `AUTH_PASSWORD`.
 pub static AUTH_PASSWORD: Lazy<Result<String, VarError>> =
     Lazy::new(|| std::env::var("AUTH_PASSWORD"));
+
+/// The version of the proto file.
+pub const PROTO_VERSION: &'static str = "0eefc11c77dc3332";
